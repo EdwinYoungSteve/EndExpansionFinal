@@ -81,7 +81,7 @@ public class EntityAbstractAvalon extends EntityTrader implements IEntityMultiPa
         nbt.setBoolean("Projectile_Attack", this.dataManager.get(PROJECTILE_ATTACK));
         nbt.setBoolean("Teleport_Attack", this.dataManager.get(TELEPORT_ATTACK));
         nbt.setBoolean("Summon_State", this.dataManager.get(SUMMON_STATE));
-        nbt.setBoolean("Death_State", this.dataManager.get(DEATH_STATE));
+        nbt.setBoolean("Death_State", this.isDeathState());
         nbt.setFloat("Look", this.getPitch());
         nbt.setFloat("Stat_Line", this.getStatLine());
     }
@@ -133,7 +133,11 @@ public class EntityAbstractAvalon extends EntityTrader implements IEntityMultiPa
     public void setSummonState(boolean value) {this.dataManager.set(SUMMON_STATE, Boolean.valueOf(value));}
     public boolean isSummonState() {return this.dataManager.get(SUMMON_STATE);}
     public void setDeathState(boolean value) {this.dataManager.set(DEATH_STATE, Boolean.valueOf(value));}
-    public boolean isDeathState() {return this.dataManager.get(DEATH_STATE);}
+    public boolean isDeathState() {
+        // Synced entity data can contain a value from a mismatched metadata slot.
+        Object state = this.dataManager.get(DEATH_STATE);
+        return Boolean.TRUE.equals(state);
+    }
 
     public void setStateLine(float value) {
         this.dataManager.set(STAT_LINE, Float.valueOf(value));
