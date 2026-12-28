@@ -16,7 +16,9 @@ import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldType;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeEnd;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraftforge.fml.common.IWorldGenerator;
@@ -54,17 +56,20 @@ public class WorldGenCustomStructure implements IWorldGenerator {
 
 
 
+                Biome centerBiome = world.getBiomeForCoordsBody(pos);
+                int centerGround = getGroundFromAbove(world, pos.getX(), pos.getZ());
+
                 //End Vaults, A mini-dungeon that has roguelike generation too it. Main place to find the purple crystal resource
                 //Cannot spawn in the Ash Wastelands
-                if(world.getBiomeForCoordsBody(pos) != BiomeRegister.END_ASH_WASTELANDS && world.getBiomeForCoordsBody(pos) != BiomeRegister.BARREND_LOWLANDS) {
-                    if(getGroundFromAbove(world, pos.getX(), pos.getZ()) > 60) {
+                if(centerBiome != BiomeRegister.END_ASH_WASTELANDS && centerBiome != BiomeRegister.BARREND_LOWLANDS) {
+                    if(centerGround > 60) {
                         endVaults.generate(world, random, pos);
                     }
 
                 }
 
                 //The Avalon Trader, rarely found throughout the End in it's entirety
-                if(getGroundFromAbove(world, pos.getX(), pos.getZ()) > 58 && getGroundFromAbove(world, pos.getX() + 15, pos.getZ() + 15) > 58) {
+                if(centerGround > 58 && getGroundFromAbove(world, pos.getX() + 15, pos.getZ() + 15) > 58) {
                     if(trader_spacing <= 0) {
                         int yHiegh = getGroundFromAbove(world, pos.getX() + 7, pos.getZ() + 7);
                         new WorldGenTraderOutcamp("trader/eye_trader").generateStructure(world, pos.add(0, yHiegh - 1, 0), Rotation.NONE);
@@ -76,8 +81,8 @@ public class WorldGenCustomStructure implements IWorldGenerator {
 
                 //End Plants, the Turium plant, can only be found in any End Biome that has End Stone
                 //Cannot spawn in the Ash Wastelands
-                if(world.getBiomeForCoordsBody(pos) != BiomeRegister.END_ASH_WASTELANDS &&
-                canStructureSpawn(chunkX, chunkZ, world, 34) && world.getBiomeForCoordsBody(pos).getClass() == BiomeEnd.class) {
+                if(centerBiome != BiomeRegister.END_ASH_WASTELANDS &&
+                canStructureSpawn(chunkX, chunkZ, world, 34) && centerBiome.getClass() == BiomeEnd.class) {
                     for (int k2 = 0; k2 < this.plantsPerChunk; ++k2) {
                         int l6 = random.nextInt(16) + 8;
                         int k10 = random.nextInt(16) + 8;
@@ -109,15 +114,14 @@ public class WorldGenCustomStructure implements IWorldGenerator {
 
     private int getEndSurfaceHeight(World world, BlockPos pos, int min, int max)
     {
-        int maxY = max;
-        int minY = min;
-        int currentY = maxY;
-
-        while(currentY >= minY)
+        int wx = pos.getX(), wz = pos.getZ();
+        Chunk chunk = world.getChunk(wx >> 4, wz >> 4);
+        int lx = wx & 15, lz = wz & 15;
+        int top = Math.min(max, chunk.getHeightValue(lx, lz));
+        for (int y = top; y >= min; y--)
         {
-            if(!world.isAirBlock(pos.add(0, currentY, 0)))
-                return currentY;
-            currentY--;
+            if (chunk.getBlockState(lx, y, lz).getBlock() != Blocks.AIR)
+                return y;
         }
         return 0;
     }
@@ -131,15 +135,18 @@ public class WorldGenCustomStructure implements IWorldGenerator {
      */
     public static int getGroundFromAbove(World world, int x, int z)
     {
-        int y = 255;
-        boolean foundGround = false;
-        while(!foundGround && y-- >= 31)
+        Chunk chunk = world.getChunk(x >> 4, z >> 4);
+        int lx = x & 15, lz = z & 15;
+        int y = Math.min(254, chunk.getHeightValue(lx, lz));
+        if (y < 30) return 29;
+        for (; y >= 30; y--)
         {
-            Block blockAt = world.getBlockState(new BlockPos(x,y,z)).getBlock();
-            foundGround =  blockAt == Blocks.END_STONE;
+            if (chunk.getBlockState(lx, y, lz).getBlock() == Blocks.END_STONE)
+            {
+                return y;
+            }
         }
-
-        return y;
+        return 29;
     }
 
     private boolean generateBiomeSpecificStructure(WorldGenStructure generator, World world, Random rand, int x, int z, Class<?>... classes) {

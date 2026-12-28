@@ -31,6 +31,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeDecorator;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkPrimer;
 import net.minecraft.world.gen.feature.WorldGenerator;
 import net.minecraft.world.gen.structure.MapGenStructure;
@@ -165,27 +166,34 @@ public class BiomeAshWasteland extends BiomeFogged implements IEndBiome, INether
                 int l6 = random.nextInt(16) + 1;
                 int k10 = random.nextInt(16) + 1;
                 int yHieght2 = getEndSurfaceHeight(world, pos.add(l6, 0, k10), 50, 90);
-                if (yHieght2 > 0 && world.getBlockState(pos.add(pos.getX() >> 4, yHieght2, pos.getZ() >> 4)).isFullBlock()) {
+                if (yHieght2 > 0 && world.getBlockState(pos.add(l6, yHieght2, k10)).isFullBlock()) {
                     WorldGenStructure ruin = ModRand.choice(ruins);
                     ruin.generate(world, rand, pos.add(l6, yHieght2, k10));
                 }
             }
         }
 
+        IBlockState brownEndStone = ModBlocks.BROWN_END_STONE.getDefaultState();
+        IBlockState sproutVine = ModBlocks.SPROUT_VINE.getDefaultState();
+        IBlockState sproutStone = ModBlocks.SPROUT_STONE.getDefaultState();
+
         //Vines
         for(int k2 = 0; k2< ModRand.range(30, 50); k2++) {
             int l6 = random.nextInt(16) + 1;
             int k10 = random.nextInt(16) + 1;
+            int wx = pos.getX() + l6, wz = pos.getZ() + k10;
+            Chunk colChunk = world.getChunk(wx >> 4, wz >> 4);
+            int lx = wx & 15, lz = wz & 15;
+            if (colChunk.getHeightValue(lx, lz) <= 5) continue;
             int depthSignature = 2;
-            int vineLength = ModRand.range(1, 4);
             for(int y = 60; y > 5; y--) {
-                IBlockState currentBlock = world.getBlockState(pos.add(l6, y, k10));
+                IBlockState currentBlock = colChunk.getBlockState(lx, y, lz);
                 if(depthSignature == 1) {
-                    world.setBlockState(pos.add(l6, y + 1, k10), ModBlocks.SPROUT_VINE.getDefaultState());
+                    world.setBlockState(pos.add(l6, y + 1, k10), sproutVine);
                 }
-                if(currentBlock == Blocks.AIR.getDefaultState()) {
+                if(currentBlock == AIR) {
                     depthSignature++;
-                } else if (currentBlock == ModBlocks.BROWN_END_STONE.getDefaultState()) {
+                } else if (currentBlock == brownEndStone) {
                     depthSignature = 0;
                 }
             }
@@ -195,17 +203,20 @@ public class BiomeAshWasteland extends BiomeFogged implements IEndBiome, INether
         for(int k2 = 0; k2 < ModRand.range(30, 50);k2++) {
             int l6 = random.nextInt(16) + 1;
             int k10 = random.nextInt(16) + 1;
+            int wx = pos.getX() + l6, wz = pos.getZ() + k10;
+            Chunk colChunk = world.getChunk(wx >> 4, wz >> 4);
+            int lx = wx & 15, lz = wz & 15;
+            if (colChunk.getHeightValue(lx, lz) <= 14) continue;
             int depthSignature = 2;
             for(int y = 45; y > 14; y--) {
-                IBlockState currentBlock = world.getBlockState(pos.add(l6, y, k10));
-                BlockPos posModified = new BlockPos(l6, y + 1, k10);
+                IBlockState currentBlock = colChunk.getBlockState(lx, y, lz);
                 if(depthSignature == 1) {
                     depths_plants.generate(world, rand, pos.add(l6, y + 1, k10));
                 }
 
-                if(currentBlock == ModBlocks.BROWN_END_STONE.getDefaultState()) {
+                if(currentBlock == brownEndStone) {
                     depthSignature++;
-                } else if (currentBlock == Blocks.AIR.getDefaultState()) {
+                } else if (currentBlock == AIR) {
                     depthSignature = 0;
                 }
             }
@@ -215,10 +226,14 @@ public class BiomeAshWasteland extends BiomeFogged implements IEndBiome, INether
         for(int k2 = 0; k2 < ModRand.range(30, 50);k2++) {
             int l6 = random.nextInt(16) + 1;
             int k10 = random.nextInt(16) + 1;
+            int wx = pos.getX() + l6, wz = pos.getZ() + k10;
+            Chunk colChunk = world.getChunk(wx >> 4, wz >> 4);
+            int lx = wx & 15, lz = wz & 15;
+            if (colChunk.getHeightValue(lx, lz) <= 15) continue;
             for(int y = 40; y > 15; y--) {
-                IBlockState currentBlock = world.getBlockState(pos.add(l6, y, k10));
-                if(currentBlock == ModBlocks.BROWN_END_STONE.getDefaultState() && world.rand.nextInt(2) == 0) {
-                    world.setBlockState(pos.add(l6, y, k10), ModBlocks.SPROUT_STONE.getDefaultState());
+                IBlockState currentBlock = colChunk.getBlockState(lx, y, lz);
+                if(currentBlock == brownEndStone && world.rand.nextInt(2) == 0) {
+                    world.setBlockState(pos.add(l6, y, k10), sproutStone);
                 }
             }
         }
@@ -227,9 +242,13 @@ public class BiomeAshWasteland extends BiomeFogged implements IEndBiome, INether
         for(int k2 = 0; k2 < ModRand.range(2, 5);k2++) {
             int l6 = random.nextInt(15) + 2;
             int k10 = random.nextInt(15) + 2;
+            int wx = pos.getX() + l6, wz = pos.getZ() + k10;
+            Chunk colChunk = world.getChunk(wx >> 4, wz >> 4);
+            int lx = wx & 15, lz = wz & 15;
+            if (colChunk.getHeightValue(lx, lz) <= 15) continue;
             for(int y = 40; y > 15; y--) {
-                IBlockState currentBlock = world.getBlockState(pos.add(l6, y, k10));
-                if(currentBlock == ModBlocks.BROWN_END_STONE.getDefaultState() && world.rand.nextInt(7) == 0) {
+                IBlockState currentBlock = colChunk.getBlockState(lx, y, lz);
+                if(currentBlock == brownEndStone && world.rand.nextInt(7) == 0) {
                     ore_gen.generateOreNearby(world, random, pos.add(l6, y, k10));
                 }
             }
@@ -240,13 +259,14 @@ public class BiomeAshWasteland extends BiomeFogged implements IEndBiome, INether
 
 
         if(!WorldConfig.disable_large_caves) {
+            int caveGround = getGroundFromAbove(world, pos.getX(), pos.getZ());
             //Small Caves
-            if (rand.nextInt(10) == 0 && getGroundFromAbove(world, pos.getX(), pos.getZ()) > 50) {
+            if (rand.nextInt(10) == 0 && caveGround > 50) {
                 WorldGenStructure cave = ModRand.choice(small_caves);
                 cave.generate(world, rand, pos.add(0, ModRand.range(35, 45), 0));
             }
             //Large Custom Caves
-            if (rand.nextInt(2) == 0 && getGroundFromAbove(world, pos.getX(), pos.getZ()) > 57) {
+            if (rand.nextInt(2) == 0 && caveGround > 57) {
                 WorldGenStructure largeCave = ModRand.choice(large_caves);
                 largeCave.generate(world, rand, pos.add(0, ModRand.range(25, 30), 0));
             }
@@ -256,16 +276,14 @@ public class BiomeAshWasteland extends BiomeFogged implements IEndBiome, INether
 
     private int getEndSurfaceHeight(World world, BlockPos pos, int min, int max)
     {
-        int maxY = max;
-        int minY = min;
-        int currentY = maxY;
-        BlockPos.MutableBlockPos checkPos = new BlockPos.MutableBlockPos();
-
-        while(currentY >= minY)
+        int wx = pos.getX(), wz = pos.getZ();
+        Chunk chunk = world.getChunk(wx >> 4, wz >> 4);
+        int lx = wx & 15, lz = wz & 15;
+        int top = Math.min(max, chunk.getHeightValue(lx, lz));
+        for (int y = top; y >= min; y--)
         {
-            if(!world.isAirBlock(checkPos.setPos(pos.getX(), pos.getY() + currentY, pos.getZ())))
-                return currentY;
-            currentY--;
+            if (chunk.getBlockState(lx, y, lz).getBlock() != Blocks.AIR)
+                return y;
         }
         return 0;
     }
@@ -288,8 +306,7 @@ public class BiomeAshWasteland extends BiomeFogged implements IEndBiome, INether
                 }
                 else if(currDepth > 0) {
                     --currDepth;
-                        fillerBlock = ModBlocks.BROWN_END_STONE.getDefaultState();
-                        primer.setBlockState(x, y, z, fillerBlock);
+                    primer.setBlockState(x, y, z, END_WASTES);
                 }
             }
         }
@@ -309,15 +326,13 @@ public class BiomeAshWasteland extends BiomeFogged implements IEndBiome, INether
             this.canGenerateKnightFortress(world, pos);
         }
 
-        //Ashed Towers
-        int towerGroundHeight = getGroundFromAbove(world, pos.getX(), pos.getZ());
-        if(towerGroundHeight > 58) {
+        //Ashed Towers & Mines
+        int groundHeight = getGroundFromAbove(world, pos.getX(), pos.getZ());
+        if(groundHeight > 58) {
             ash_tower.generate(world, random, pos);
         }
 
-        //Ashed Mines
-        int minesGroundHeight = getGroundFromAbove(world, pos.getX(), pos.getZ());
-        if(minesGroundHeight > 60) {
+        if(groundHeight > 60) {
             ashed_mines.generate(world, random, pos);
         }
 
@@ -327,7 +342,7 @@ public class BiomeAshWasteland extends BiomeFogged implements IEndBiome, INether
         int yHieghtGeneration = getEndSurfaceHeight(worldIn, pos.add(16, 0,16), 30, 80 );
 
         //First Check for generation
-        if(yHieghtGeneration == 0 && !worldIn.getBlockState(pos.add(pos.getX() >> 6, 55, pos.getZ() >> 6)).isFullBlock()) {
+        if(yHieghtGeneration == 0 && !worldIn.getBlockState(pos.add(8, 55, 8)).isFullBlock()) {
             BlockPos statPos = new BlockPos(pos.getX(), 55, pos.getZ());
            return this.outpost.generate(worldIn, random, statPos);
         }
@@ -336,16 +351,19 @@ public class BiomeAshWasteland extends BiomeFogged implements IEndBiome, INether
 
     public static int getGroundFromAbove(World world, int x, int z)
     {
-        int y = 255;
-        boolean foundGround = false;
-        BlockPos.MutableBlockPos checkPos = new BlockPos.MutableBlockPos();
-        while(!foundGround && y-- >= 31)
+        Chunk chunk = world.getChunk(x >> 4, z >> 4);
+        int lx = x & 15, lz = z & 15;
+        int y = Math.min(254, chunk.getHeightValue(lx, lz));
+        if (y < 30) return 29;
+        for (; y >= 30; y--)
         {
-            Block blockAt = world.getBlockState(checkPos.setPos(x, y, z)).getBlock();
-            foundGround =  blockAt == ModBlocks.END_ASH || blockAt == ModBlocks.BROWN_END_STONE;
+            Block blockAt = chunk.getBlockState(lx, y, lz).getBlock();
+            if (blockAt == ModBlocks.END_ASH || blockAt == ModBlocks.BROWN_END_STONE)
+            {
+                return y;
+            }
         }
-
-        return y;
+        return 29;
     }
 
 
