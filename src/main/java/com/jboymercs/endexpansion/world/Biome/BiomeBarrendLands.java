@@ -27,6 +27,7 @@ import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkPrimer;
 import net.minecraft.world.gen.feature.WorldGenerator;
 
@@ -91,12 +92,19 @@ public class BiomeBarrendLands extends BiomeFogged implements IEndBiome, INether
             }
 
         //Plants
+        Chunk baseChunk = world.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        IBlockState bareSansState = ModBlocks.BARE_SANS.getDefaultState();
+        IBlockState endStoneState = Blocks.END_STONE.getDefaultState();
+        IBlockState bareStoneState = ModBlocks.BARE_STONE.getDefaultState();
+        IBlockState airState = Blocks.AIR.getDefaultState();
         for (int k2 = 0; k2 < ModRand.range(8, 30); k2++) {
             int l6 = random.nextInt(16);
             int k10 = random.nextInt(16);
+            int startY = Math.min(160, baseChunk.getHeightValue(l6, k10) + 1);
+            if (startY <= 32) continue;
             int depthSignature = 2;
-            for (int y = 160; y > 32; y--) {
-                IBlockState currentBlock = world.getBlockState(pos.add(l6, y, k10));
+            for (int y = startY; y > 32; y--) {
+                IBlockState currentBlock = baseChunk.getBlockState(l6, y, k10);
                 if (depthSignature == 1) {
                     if(rand.nextInt(3) == 0) {
                         barrendPlant.generate(world, rand, pos.add(l6, y + 1, k10));
@@ -105,9 +113,9 @@ public class BiomeBarrendLands extends BiomeFogged implements IEndBiome, INether
                     }
                 }
 
-                if (currentBlock == ModBlocks.BARE_SANS.getDefaultState() || currentBlock == Blocks.END_STONE.getDefaultState() || currentBlock == ModBlocks.BARE_STONE.getDefaultState()) {
+                if (currentBlock == bareSansState || currentBlock == endStoneState || currentBlock == bareStoneState) {
                     depthSignature++;
-                } else if (currentBlock == Blocks.AIR.getDefaultState()) {
+                } else if (currentBlock == airState) {
                     depthSignature = 0;
                 }
             }
@@ -117,17 +125,22 @@ public class BiomeBarrendLands extends BiomeFogged implements IEndBiome, INether
             for (int k2 = 0; k2 < ModRand.range(1, 3); k2++) {
                 int l6 = random.nextInt(16) + 8;
                 int k10 = random.nextInt(16) + 8;
+                int wx = pos.getX() + l6, wz = pos.getZ() + k10;
+                Chunk colChunk = world.getChunk(wx >> 4, wz >> 4);
+                int lx = wx & 15, lz = wz & 15;
+                int startY = Math.min(160, colChunk.getHeightValue(lx, lz) + 1);
+                if (startY <= 50) continue;
                 int depthSignature = 2;
-                for (int y = 160; y > 50; y--) {
-                    IBlockState currentBlock = world.getBlockState(pos.add(l6, y, k10));
+                for (int y = startY; y > 50; y--) {
+                    IBlockState currentBlock = colChunk.getBlockState(lx, y, lz);
                     if (depthSignature == 1) {
                             WorldGenBarrendTree tree = ModRand.choice(barrendTrees);
                             tree.generate(world, rand, pos.add(l6 - 7, y + 1, k10 - 7));
                     }
 
-                    if (currentBlock == ModBlocks.BARE_SANS.getDefaultState() || currentBlock == Blocks.END_STONE.getDefaultState()) {
+                    if (currentBlock == bareSansState || currentBlock == endStoneState) {
                         depthSignature++;
-                    } else if (currentBlock == Blocks.AIR.getDefaultState()) {
+                    } else if (currentBlock == airState) {
                         depthSignature = 0;
                     }
                 }
@@ -139,18 +152,20 @@ public class BiomeBarrendLands extends BiomeFogged implements IEndBiome, INether
             for (int k2 = 0; k2 < ModRand.range(1, 4); k2++) {
                 int l6 = random.nextInt(12) + 2;
                 int k10 = random.nextInt(12) + 2;
+                int startY = Math.min(160, baseChunk.getHeightValue(l6, k10) + 1);
+                if (startY <= 32) continue;
                 int depthSignature = 2;
-                for (int y = 160; y > 32; y--) {
-                    IBlockState currentBlock = world.getBlockState(pos.add(l6, y, k10));
+                for (int y = startY; y > 32; y--) {
+                    IBlockState currentBlock = baseChunk.getBlockState(l6, y, k10);
                     if (depthSignature == 1) {
                         WorldGenBareSmallRuins tree = ModRand.choice(barrendRuins);
                         tree.generate(world, rand, pos.add(l6, y + 1, k10));
                         return;
                     }
 
-                    if (currentBlock == ModBlocks.BARE_SANS.getDefaultState() || currentBlock == Blocks.END_STONE.getDefaultState()) {
+                    if (currentBlock == bareSansState || currentBlock == endStoneState) {
                         depthSignature++;
-                    } else if (currentBlock == Blocks.AIR.getDefaultState()) {
+                    } else if (currentBlock == airState) {
                         depthSignature = 0;
                     }
                 }
@@ -161,18 +176,20 @@ public class BiomeBarrendLands extends BiomeFogged implements IEndBiome, INether
         for(int k2 = 0; k2 < ModRand.range(1, 3);k2++) {
             int l6 = random.nextInt(8) + 4;
             int k10 = random.nextInt(8) + 4;
+            int startY = Math.min(160, baseChunk.getHeightValue(l6, k10) + 1);
+            if (startY <= 32) continue;
             int depthSignature = 2;
-            for(int y = 160; y > 32; y--) {
-                IBlockState currentBlock = world.getBlockState(pos.add(l6, y, k10));
+            for(int y = startY; y > 32; y--) {
+                IBlockState currentBlock = baseChunk.getBlockState(l6, y, k10);
                 if(depthSignature == 1) {
-                    if(!world.isAirBlock(pos.add(l6, y, k10))) {
+                    if(currentBlock != airState) {
                         bare_sand_patches.generate(world, rand, pos.add(l6, y, k10));
                     }
                 }
 
-                if(currentBlock == Blocks.END_STONE.getDefaultState()) {
+                if(currentBlock == endStoneState) {
                     depthSignature++;
-                } else if (currentBlock == Blocks.AIR.getDefaultState()) {
+                } else if (currentBlock == airState) {
                     depthSignature = 0;
                 }
             }
@@ -183,18 +200,23 @@ public class BiomeBarrendLands extends BiomeFogged implements IEndBiome, INether
         for(int k2 = 0; k2 < ModRand.range(1, 3);k2++) {
             int l6 = random.nextInt(16) + 8;
             int k10 = random.nextInt(16) + 8;
+            int wx = pos.getX() + l6, wz = pos.getZ() + k10;
+            Chunk colChunk = world.getChunk(wx >> 4, wz >> 4);
+            int lx = wx & 15, lz = wz & 15;
+            int startY = Math.min(160, colChunk.getHeightValue(lx, lz) + 1);
+            if (startY <= 32) continue;
             int depthSignature = 2;
-            for(int y = 160; y > 32; y--) {
-                IBlockState currentBlock = world.getBlockState(pos.add(l6, y, k10));
+            for(int y = startY; y > 32; y--) {
+                IBlockState currentBlock = colChunk.getBlockState(lx, y, lz);
                 if(depthSignature == 1) {
-                    if(!world.isAirBlock(pos.add(l6, y, k10))) {
+                    if(currentBlock != airState) {
                         bare_acid_patches.generate(world, rand, pos.add(l6, y, k10));
                     }
                 }
 
-                if(currentBlock == Blocks.END_STONE.getDefaultState()) {
+                if(currentBlock == endStoneState) {
                     depthSignature++;
-                } else if (currentBlock == Blocks.AIR.getDefaultState()) {
+                } else if (currentBlock == airState) {
                     depthSignature = 0;
                 }
             }
@@ -233,32 +255,27 @@ public class BiomeBarrendLands extends BiomeFogged implements IEndBiome, INether
 
         World world = chunkGenerator.getWorld();
         BlockPos pos = new BlockPos(chunkX << 4, 0, chunkZ << 4);
+        int groundHeight = getGroundFromAbove(world, pos.getX(), pos.getZ());
 
         //Barrend Arena
-        int arenaGroundHeight = getGroundFromAbove(world, pos.getX(), pos.getZ());
-        if(arenaGroundHeight > 58) {
-            barrend_arena.generate(world, random, pos.add(0, arenaGroundHeight -2, 0));
+        if(groundHeight > 58) {
+            barrend_arena.generate(world, random, pos.add(0, groundHeight - 2, 0));
         }
 
         //Archways and Camps
-        int archGroundHeight = getGroundFromAbove(world, pos.getX(), pos.getZ());
-        if(archGroundHeight > 55) {
+        if(groundHeight > 55) {
             WorldGenBarrendArches archTooGenerate = ModRand.choice(arches);
-            archTooGenerate.generate(world, random, pos.add(0, archGroundHeight -4, 0));
+            archTooGenerate.generate(world, random, pos.add(0, groundHeight - 4, 0));
         }
 
         //Barrend Portal Summoning Structure
-        int portalGroundHeight = getGroundFromAbove(world, pos.getX(), pos.getZ());
-        if(portalGroundHeight > 100) {
-            barrend_portal.generate(world, random, pos.add(0, portalGroundHeight - 2, 0));
+        if(groundHeight > 100) {
+            barrend_portal.generate(world, random, pos.add(0, groundHeight - 2, 0));
         }
 
         //Barrend Crypts
-        int cryptGroundHeight = getGroundFromAbove(world, pos.getX(), pos.getZ());
-        if(cryptGroundHeight > 58 && ModConfig.dev_stuff_enabled) {
-            if(cryptGroundHeight < 61) {
-                barrend_crypt.generate(world, random, pos.add(0, cryptGroundHeight, 0));
-            }
+        if(groundHeight > 58 && groundHeight < 61 && ModConfig.dev_stuff_enabled) {
+            barrend_crypt.generate(world, random, pos.add(0, groundHeight, 0));
         }
 
         //StarShard Ore
@@ -340,30 +357,31 @@ public class BiomeBarrendLands extends BiomeFogged implements IEndBiome, INether
 
     public static int getGroundFromAbove(World world, int x, int z)
     {
-        int y = 255;
-        boolean foundGround = false;
-        BlockPos.MutableBlockPos checkPos = new BlockPos.MutableBlockPos();
-        while(!foundGround && y-- >= 57)
+        Chunk chunk = world.getChunk(x >> 4, z >> 4);
+        int lx = x & 15, lz = z & 15;
+        int y = Math.min(254, chunk.getHeightValue(lx, lz));
+        if (y < 56) return 55;
+        for (; y >= 56; y--)
         {
-            Block blockAt = world.getBlockState(checkPos.setPos(x, y, z)).getBlock();
-            foundGround =  blockAt == Blocks.END_STONE || blockAt == ModBlocks.BARE_SANS;
+            Block blockAt = chunk.getBlockState(lx, y, lz).getBlock();
+            if (blockAt == Blocks.END_STONE || blockAt == ModBlocks.BARE_SANS)
+            {
+                return y;
+            }
         }
-
-        return y;
+        return 55;
     }
 
     private int getEndSurfaceHeight(World world, BlockPos pos, int min, int max)
     {
-        int maxY = max;
-        int minY = min;
-        int currentY = maxY;
-        BlockPos.MutableBlockPos checkPos = new BlockPos.MutableBlockPos();
-
-        while(currentY >= minY)
+        int wx = pos.getX(), wz = pos.getZ();
+        Chunk chunk = world.getChunk(wx >> 4, wz >> 4);
+        int lx = wx & 15, lz = wz & 15;
+        int top = Math.min(max, chunk.getHeightValue(lx, lz));
+        for (int y = top; y >= min; y--)
         {
-            if(!world.isAirBlock(checkPos.setPos(pos.getX(), pos.getY() + currentY, pos.getZ())))
-                return currentY;
-            currentY--;
+            if (chunk.getBlockState(lx, y, lz).getBlock() != Blocks.AIR)
+                return y;
         }
         return 0;
     }

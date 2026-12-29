@@ -8,6 +8,7 @@ import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.feature.WorldGenerator;
 import net.minecraft.world.gen.structure.StructureBoundingBox;
 import net.minecraft.world.gen.structure.StructureStart;
@@ -35,27 +36,35 @@ public class WorldGenEndVaults extends WorldGenerator {
 
     public static int getGroundFromAbove(World world, int x, int z)
     {
-        int y = 255;
-        boolean foundGround = false;
-        while(!foundGround && y-- >= 31)
+        Chunk chunk = world.getChunk(x >> 4, z >> 4);
+        int lx = x & 15, lz = z & 15;
+        int y = Math.min(254, chunk.getHeightValue(lx, lz));
+        if (y < 30) return 29;
+        for (; y >= 30; y--)
         {
-            Block blockAt = world.getBlockState(new BlockPos(x,y,z)).getBlock();
-            foundGround =  blockAt == Blocks.END_STONE;
+            if (chunk.getBlockState(lx, y, lz).getBlock() == Blocks.END_STONE)
+            {
+                return y;
+            }
         }
-
-        return y;
+        return 29;
     }
 
 
     @Override
     public boolean generate(World world, Random random, BlockPos pos) {
+        if (spacing <= WorldConfig.vault_distance) {
+            spacing++;
+            return false;
+        }
 
         int yHieght = getGroundFromAbove(world, pos.getX() + 2, pos.getZ() + 2);
-        int yHieghtAdjust = getGroundFromAbove(world, pos.getX() + 16, pos.getZ() + 16);
-        if(yHieght > 60 && spacing > WorldConfig.vault_distance && yHieghtAdjust > 57 && yHieght <= 68 && yHieghtAdjust <= 68) {
-            getStructureStart(world, pos.getX() >> 4, pos.getZ() >> 4, random).generateStructure(world, random, new StructureBoundingBox(pos.getX() - 150, pos.getZ() - 150, pos.getX() + 150, pos.getZ() + 150));
-            return true;
-
+        if (yHieght > 60 && yHieght <= 68) {
+            int yHieghtAdjust = getGroundFromAbove(world, pos.getX() + 16, pos.getZ() + 16);
+            if (yHieghtAdjust > 57 && yHieghtAdjust <= 68) {
+                getStructureStart(world, pos.getX() >> 4, pos.getZ() >> 4, random).generateStructure(world, random, new StructureBoundingBox(pos.getX() - 150, pos.getZ() - 150, pos.getX() + 150, pos.getZ() + 150));
+                return true;
+            }
         }
 
         spacing++;
